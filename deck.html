@@ -215,9 +215,28 @@ document.addEventListener('DOMContentLoaded', async function() {
     send({ src: 'deck', type: 'slide', index: lastIndex });
   });
 
+  // Hint toast — shows once after the deck unpacks, so presenters know about P.
+  function showHint() {
+    if (document.getElementById('jaifuen-hint')) return;
+    var hint = document.createElement('div');
+    hint.id = 'jaifuen-hint';
+    hint.textContent = '\u0e01\u0e14 P \u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e40\u0e1b\u0e34\u0e14\u0e2b\u0e19\u0e49\u0e32\u0e15\u0e48\u0e32\u0e07\u0e1a\u0e17\u0e1e\u0e39\u0e14 (\u0e0b\u0e34\u0e07\u0e01\u0e4c\u0e01\u0e31\u0e1a\u0e2a\u0e44\u0e25\u0e14\u0e4c)';
+    hint.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(21,76,62,0.92);color:#fff;font:600 14px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif;padding:10px 20px;border-radius:999px;z-index:99999;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,0.25);transition:opacity .5s';
+    hint.addEventListener('click', function () { cueWin = window.open('cue.html', 'jaifuen-cue', 'width=760,height=940'); hint.remove(); });
+    document.body.appendChild(hint);
+    setTimeout(function () { hint.style.opacity = '0'; setTimeout(function () { hint.remove(); }, 600); }, 8000);
+  }
+  var hintPoll = setInterval(function () {
+    if (document.querySelector('deck-stage')) {
+      clearInterval(hintPoll);
+      setTimeout(showHint, 1200);
+    }
+  }, 500);
+  setTimeout(function () { clearInterval(hintPoll); }, 60000);
+
   window.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === 'p' || e.key === 'P') {
+    if (e.code === 'KeyP' || e.key === 'p' || e.key === 'P') {
       cueWin = window.open('cue.html', 'jaifuen-cue', 'width=760,height=940');
       e.preventDefault();
     }
