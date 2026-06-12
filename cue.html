@@ -90,6 +90,13 @@
     }
     .dot.active { background: var(--green); transform: scale(1.25); }
     .hint { font-size: 12px; color: #8B988F; text-align: center; padding: 0 20px 8px; }
+    .sync-status {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12.5px; font-weight: 600; color: #8B988F; white-space: nowrap;
+    }
+    .sync-dot { width: 9px; height: 9px; border-radius: 50%; background: #C9D2CC; }
+    .sync-status.on { color: var(--green); }
+    .sync-status.on .sync-dot { background: var(--green-light); }
     @media (max-width: 600px) {
       .nav-btn { min-width: 0; padding: 12px 16px; }
       .dots { display: none; }
@@ -100,6 +107,8 @@
   <header>
     <a class="back" href="index.html">← หน้าแรก</a>
     <span class="slide-label"><span class="num" id="slideNum"></span><span id="slideTitle"></span></span>
+    <button class="sw-btn" id="openDeck" title="เปิดสไลด์ในหน้าต่างใหม่ แล้วเลื่อนตามกันอัตโนมัติ">🎬 เปิดสไลด์</button>
+    <span class="sync-status" id="syncStatus"><span class="sync-dot"></span>รอซิงก์</span>
     <span class="time-budget" id="timeBudget"></span>
     <div class="stopwatch">
       <span class="clock" id="clock">0:00</span>
@@ -162,10 +171,12 @@
       el.main.scrollTop = 0;
     }
 
-    function goTo(index) {
+    function goTo(index, isFromRemote) {
       if (index < 0 || index >= SCRIPT_SLIDES.length) return;
+      if (index === state.index && isFromRemote) return;
       state.index = index;
       render();
+      if (!isFromRemote) sync.send({ src: 'cue', type: 'goto', index });
     }
 
     SCRIPT_SLIDES.forEach((_, i) => {
@@ -182,6 +193,46 @@
       if (event.key === 'ArrowLeft') goTo(state.index - 1);
       if (event.key === 'ArrowRight' || event.key === ' ') { event.preventDefault(); goTo(state.index + 1); }
     });
+
+    // ---- ซิงก์กับหน้าสไลด์ (deck.html) ----
+    // BroadcastChannel ครอบคลุมแท็บ same-origin; postMessage ครอบคลุม
+    // popup/opener รวมถึงกรณีเปิดเป็นไฟล์ออฟไลน์ที่ BroadcastChannel ใช้ไม่ได้
+    const SYNC_TAG = 'jaifuen-sync';
+    const sync = {
+      channel: null,
+      deckWin: null,
+      send(msg) {
+        msg.tag = SYNC_TAG;
+        if (this.channel) { try { this.channel.postMessage(msg); } catch (e) {} }
+        if (this.deckWin && !this.deckWin.closed) { try { this.deckWin.postMessage(msg, '*'); } catch (e) {} }
+        if (window.opener && !window.opener.closed) { try { window.opener.postMessage(msg, '*'); } catch (e) {} }
+      },
+    };
+    try { sync.channel = new BroadcastChannel(SYNC_TAG); } catch (e) { sync.channel = null; }
+
+    const syncStatus = document.getElementById('syncStatus');
+    function markSynced() {
+      syncStatus.classList.add('on');
+      syncStatus.lastChild.textContent = 'ซิงก์กับสไลด์แล้ว';
+    }
+
+    function handleSyncMessage(msg) {
+      if (!msg || msg.tag !== SYNC_TAG || msg.src === 'cue') return;
+      if (msg.type === 'slide' && typeof msg.index === 'number') {
+        markSynced();
+        goTo(msg.index, true);
+      }
+    }
+
+    if (sync.channel) sync.channel.onmessage = (event) => handleSyncMessage(event.data);
+    window.addEventListener('message', (event) => handleSyncMessage(event.data));
+
+    document.getElementById('openDeck').addEventListener('click', () => {
+      sync.deckWin = window.open('deck.html', 'jaifuen-deck');
+    });
+
+    // ถามตำแหน่งสไลด์ปัจจุบันจากหน้าสไลด์ที่เปิดอยู่แล้ว
+    sync.send({ src: 'cue', type: 'hello' });
 
     function tick() {
       state.elapsed += 1;
