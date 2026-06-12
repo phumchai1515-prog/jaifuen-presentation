@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>บทนำเสนอ — ใจฟื้น LOEI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Mitr:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --green-dark: #154C3E;
+      --green: #1C6452;
+      --green-light: #2E9E7E;
+      --green-pale: #E1F0EB;
+      --orange: #D97D4E;
+      --cream: #FAF9F5;
+      --ink: #2B3530;
+      --muted: #5C6B63;
+    }
+    body {
+      font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      line-height: 1.8;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(250, 249, 245, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #E5EBE8;
+      padding: 12px 20px;
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .topbar a.back {
+      text-decoration: none; font-size: 14px; font-weight: 600;
+      color: var(--green);
+    }
+    .topbar .title {
+      font-family: 'Anuphan', sans-serif;
+      font-weight: 700; font-size: 16px; color: var(--green-dark);
+      flex: 1;
+    }
+    .topbar .actions { display: flex; gap: 10px; }
+    .btn {
+      font-family: inherit; font-size: 13.5px; font-weight: 600;
+      text-decoration: none; cursor: pointer;
+      border: 1px solid #D5DDD8; background: #fff; color: var(--green);
+      border-radius: 9px; padding: 7px 14px;
+    }
+    .btn:hover { border-color: var(--green-light); }
+    .btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
+    main { max-width: 760px; margin: 0 auto; padding: 40px 24px 80px; }
+    .doc-head { margin-bottom: 40px; }
+    .doc-head .badge {
+      display: inline-block; font-size: 12.5px; font-weight: 600;
+      color: var(--green); background: var(--green-pale);
+      border-radius: 999px; padding: 5px 14px; margin-bottom: 14px;
+    }
+    .doc-head h1 {
+      font-family: 'Mitr', sans-serif; font-weight: 600;
+      font-size: clamp(24px, 4vw, 32px); color: var(--green-dark);
+      line-height: 1.4; margin-bottom: 10px;
+    }
+    .doc-head p { font-size: 15px; color: var(--muted); }
+    .doc-head p strong { color: var(--green); }
+    section.slide-script {
+      background: #fff; border: 1px solid #E5EBE8; border-radius: 16px;
+      padding: 28px 30px; margin-bottom: 22px;
+    }
+    .slide-head {
+      display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+      border-bottom: 1px solid #EFF3F1; padding-bottom: 14px; margin-bottom: 18px;
+    }
+    .slide-num {
+      font-family: 'Anuphan', sans-serif; font-weight: 700; font-size: 13px;
+      color: #fff; background: var(--green);
+      border-radius: 8px; padding: 3px 10px; white-space: nowrap;
+    }
+    .slide-head h2 {
+      font-family: 'Anuphan', sans-serif; font-weight: 700;
+      font-size: 20px; color: var(--green-dark); flex: 1;
+    }
+    .slide-time {
+      font-size: 13px; font-weight: 600; color: var(--orange); white-space: nowrap;
+    }
+    .slide-script p { font-size: 16.5px; margin-bottom: 14px; }
+    .slide-script p:last-child { margin-bottom: 0; }
+    .slide-script strong { color: var(--green-dark); }
+    @media print {
+      .topbar { display: none; }
+      body { background: #fff; }
+      section.slide-script { border: none; padding: 0 0 18px; margin-bottom: 14px; break-inside: avoid; }
+      main { padding: 0; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <a class="back" href="index.html">← หน้าแรก</a>
+    <span class="title">บทนำเสนอฉบับเต็ม</span>
+    <div class="actions">
+      <a class="btn" href="cue.html">🎤 โหมดผู้พูด</a>
+      <a class="btn" href="deck.html">🎬 เปิดสไลด์</a>
+      <button class="btn primary" onclick="window.print()">🖨 พิมพ์ / PDF</button>
+    </div>
+  </div>
+  <main>
+    <div class="doc-head">
+      <span class="badge">บทนำเสนอโครงการ</span>
+      <h1 id="docTitle"></h1>
+      <p id="docFund"></p>
+      <p style="margin-top:6px">เวลานำเสนอรวม: <strong>ประมาณ 7 นาที</strong> · ผู้นำเสนอ: <strong id="docPresenter"></strong></p>
+    </div>
+    <div id="sections"></div>
+  </main>
+  <script src="script-data.js"></script>
+  <script>
+    document.getElementById('docTitle').textContent = PROJECT_TITLE;
+    document.getElementById('docFund').textContent = FUND_LINE;
+    document.getElementById('docPresenter').textContent = PRESENTER.replace(' · ', ' ');
+
+    const container = document.getElementById('sections');
+    const sectionsHtml = SCRIPT_SLIDES.map(slide => `
+      <section class="slide-script">
+        <div class="slide-head">
+          <span class="slide-num">สไลด์ ${slide.n}</span>
+          <h2>${slide.title}</h2>
+          <span class="slide-time">⏱ ${slide.time}</span>
+        </div>
+        ${slide.body.map(p => `<p>${p}</p>`).join('')}
+      </section>
+    `).join('');
+    container.innerHTML = sectionsHtml;
+  </script>
+</body>
+</html>

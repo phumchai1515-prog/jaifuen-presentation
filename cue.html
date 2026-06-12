@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>บทพูดตามสไลด์ — ใจฟื้น LOEI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --green-dark: #154C3E;
+      --green: #1C6452;
+      --green-light: #2E9E7E;
+      --green-pale: #E1F0EB;
+      --orange: #D97D4E;
+      --cream: #FAF9F5;
+      --ink: #26302B;
+      --muted: #5C6B63;
+    }
+    html, body { height: 100%; }
+    body {
+      font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
+      background: var(--cream); color: var(--ink);
+      display: flex; flex-direction: column;
+    }
+    header {
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+      padding: 12px 20px;
+      background: rgba(250, 249, 245, 0.92);
+      border-bottom: 1px solid #E5EBE8;
+    }
+    header a.back { text-decoration: none; font-size: 14px; font-weight: 600; color: var(--green); }
+    .slide-label {
+      font-family: 'Anuphan', sans-serif; font-weight: 700; font-size: 16px;
+      color: var(--green-dark); flex: 1; min-width: 200px;
+    }
+    .slide-label .num {
+      color: #fff; background: var(--green); border-radius: 8px;
+      padding: 2px 10px; font-size: 13px; margin-right: 10px;
+    }
+    .time-budget { font-size: 13.5px; font-weight: 600; color: var(--orange); white-space: nowrap; }
+    .stopwatch {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .stopwatch .clock {
+      font-family: 'IBM Plex Mono', monospace; font-size: 20px; font-weight: 500;
+      color: var(--green-dark); min-width: 78px; text-align: right;
+    }
+    .stopwatch .clock.over { color: #C0452C; }
+    .sw-btn {
+      font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+      border: 1px solid #D5DDD8; background: #fff; color: var(--green);
+      border-radius: 8px; padding: 6px 12px;
+    }
+    .sw-btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
+    .progress { height: 4px; background: #E5EBE8; }
+    .progress .bar { height: 100%; background: var(--green-light); transition: width .25s ease; }
+    main {
+      flex: 1; overflow-y: auto;
+      padding: 36px 24px 120px;
+    }
+    .cue-text { max-width: 820px; margin: 0 auto; }
+    .cue-text p {
+      font-size: clamp(20px, 2.6vw, 27px);
+      line-height: 1.85;
+      margin-bottom: 26px;
+    }
+    .cue-text strong { color: var(--green-dark); background: var(--green-pale); border-radius: 4px; padding: 0 3px; }
+    nav.controls {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 20px;
+      background: rgba(250, 249, 245, 0.95);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid #E5EBE8;
+    }
+    .nav-btn {
+      font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+      border: 1px solid #D5DDD8; background: #fff; color: var(--green);
+      border-radius: 12px; padding: 12px 22px; min-width: 130px;
+    }
+    .nav-btn:disabled { opacity: 0.35; cursor: default; }
+    .nav-btn.next { background: var(--green); border-color: var(--green); color: #fff; }
+    .dots { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; }
+    .dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #D5DDD8; cursor: pointer; border: none; padding: 0;
+    }
+    .dot.active { background: var(--green); transform: scale(1.25); }
+    .hint { font-size: 12px; color: #8B988F; text-align: center; padding: 0 20px 8px; }
+    @media (max-width: 600px) {
+      .nav-btn { min-width: 0; padding: 12px 16px; }
+      .dots { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="back" href="index.html">← หน้าแรก</a>
+    <span class="slide-label"><span class="num" id="slideNum"></span><span id="slideTitle"></span></span>
+    <span class="time-budget" id="timeBudget"></span>
+    <div class="stopwatch">
+      <span class="clock" id="clock">0:00</span>
+      <button class="sw-btn primary" id="swToggle">เริ่มจับเวลา</button>
+      <button class="sw-btn" id="swReset">รีเซ็ต</button>
+    </div>
+  </header>
+  <div class="progress"><div class="bar" id="progressBar"></div></div>
+
+  <main id="main">
+    <div class="cue-text" id="cueText"></div>
+  </main>
+
+  <nav class="controls">
+    <button class="nav-btn" id="prevBtn">← ก่อนหน้า</button>
+    <div class="dots" id="dots"></div>
+    <button class="nav-btn next" id="nextBtn">ถัดไป →</button>
+  </nav>
+
+  <script src="script-data.js"></script>
+  <script>
+    const TOTAL_SECONDS = SCRIPT_SLIDES.reduce((sum, slide) => sum + slide.seconds, 0);
+    const state = { index: 0, elapsed: 0, isRunning: false, timerId: null };
+
+    const el = {
+      num: document.getElementById('slideNum'),
+      title: document.getElementById('slideTitle'),
+      budget: document.getElementById('timeBudget'),
+      text: document.getElementById('cueText'),
+      bar: document.getElementById('progressBar'),
+      prev: document.getElementById('prevBtn'),
+      next: document.getElementById('nextBtn'),
+      dots: document.getElementById('dots'),
+      clock: document.getElementById('clock'),
+      swToggle: document.getElementById('swToggle'),
+      swReset: document.getElementById('swReset'),
+      main: document.getElementById('main'),
+    };
+
+    function cumulativeBudget(index) {
+      return SCRIPT_SLIDES.slice(0, index + 1).reduce((sum, slide) => sum + slide.seconds, 0);
+    }
+
+    function formatClock(seconds) {
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function render() {
+      const slide = SCRIPT_SLIDES[state.index];
+      el.num.textContent = `สไลด์ ${slide.n}/${SCRIPT_SLIDES.length}`;
+      el.title.textContent = slide.title;
+      el.budget.textContent = `⏱ ${slide.time} · สะสมถึงสไลด์นี้ ${formatClock(cumulativeBudget(state.index))} / ${formatClock(TOTAL_SECONDS)}`;
+      el.text.innerHTML = slide.body.map(p => `<p>${p}</p>`).join('');
+      el.bar.style.width = `${((state.index + 1) / SCRIPT_SLIDES.length) * 100}%`;
+      el.prev.disabled = state.index === 0;
+      el.next.disabled = state.index === SCRIPT_SLIDES.length - 1;
+      [...el.dots.children].forEach((dot, i) => dot.classList.toggle('active', i === state.index));
+      el.main.scrollTop = 0;
+    }
+
+    function goTo(index) {
+      if (index < 0 || index >= SCRIPT_SLIDES.length) return;
+      state.index = index;
+      render();
+    }
+
+    SCRIPT_SLIDES.forEach((_, i) => {
+      const dot = document.createElement('button');
+      dot.className = 'dot';
+      dot.title = `สไลด์ ${i + 1}`;
+      dot.addEventListener('click', () => goTo(i));
+      el.dots.appendChild(dot);
+    });
+
+    el.prev.addEventListener('click', () => goTo(state.index - 1));
+    el.next.addEventListener('click', () => goTo(state.index + 1));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') goTo(state.index - 1);
+      if (event.key === 'ArrowRight' || event.key === ' ') { event.preventDefault(); goTo(state.index + 1); }
+    });
+
+    function tick() {
+      state.elapsed += 1;
+      el.clock.textContent = formatClock(state.elapsed);
+      el.clock.classList.toggle('over', state.elapsed > TOTAL_SECONDS);
+    }
+
+    el.swToggle.addEventListener('click', () => {
+      state.isRunning = !state.isRunning;
+      if (state.isRunning) {
+        state.timerId = setInterval(tick, 1000);
+        el.swToggle.textContent = 'พัก';
+      } else {
+        clearInterval(state.timerId);
+        el.swToggle.textContent = 'จับเวลาต่อ';
+      }
+    });
+
+    el.swReset.addEventListener('click', () => {
+      clearInterval(state.timerId);
+      state.isRunning = false;
+      state.elapsed = 0;
+      el.clock.textContent = '0:00';
+      el.clock.classList.remove('over');
+      el.swToggle.textContent = 'เริ่มจับเวลา';
+    });
+
+    render();
+  </script>
+</body>
+</html>
